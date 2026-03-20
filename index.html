@@ -1,6 +1,103 @@
 <!DOCTYPE html>
 <html>
-<body>
-<h1>ПРАЦЮЄ 🔥</h1>
+<body style="background:black; color:lime; font-family:monospace">
+
+<h1>ZetaLang 🔥</h1>
+
+<textarea id="code" rows="12" cols="60">
+set x = 3
+add x 2
+print x
+
+if x > 4
+say "велике"
+else
+say "мале"
+
+loop 3
+say "🔥"
+</textarea>
+
+<br><br>
+
+<button onclick="runCode()">RUN</button>
+
+<pre id="output"></pre>
+
+<script>
+let vars = {};
+
+function runCode() {
+  let code = document.getElementById("code").value;
+  let lines = code.split("\n");
+  let output = "";
+
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].trim();
+
+    // SAY
+    if (line.startsWith("say")) {
+      let text = line.split('"')[1];
+      output += text + "\n";
+    }
+
+    // SET
+    else if (line.startsWith("set")) {
+      let parts = line.split(" ");
+      vars[parts[1]] = parseInt(parts[3]);
+    }
+
+    // ADD
+    else if (line.startsWith("add")) {
+      let parts = line.split(" ");
+      vars[parts[1]] += parseInt(parts[2]);
+    }
+
+    // PRINT
+    else if (line.startsWith("print")) {
+      output += vars[line.split(" ")[1]] + "\n";
+    }
+
+    // IF / ELSE
+    else if (line.startsWith("if")) {
+      let parts = line.split(" ");
+      let name = parts[1];
+      let op = parts[2];
+      let value = parseInt(parts[3]);
+
+      let condition = false;
+
+      if (op === ">") condition = vars[name] > value;
+      if (op === "<") condition = vars[name] < value;
+      if (op === "==") condition = vars[name] == value;
+
+      let nextLine = lines[i + 1]?.trim();
+      let elseLine = lines[i + 3]?.trim();
+
+      if (condition && nextLine?.startsWith("say")) {
+        output += nextLine.split('"')[1] + "\n";
+      } 
+      else if (!condition && lines[i + 2]?.trim() === "else" && elseLine?.startsWith("say")) {
+        output += elseLine.split('"')[1] + "\n";
+      }
+    }
+
+    // LOOP
+    else if (line.startsWith("loop")) {
+      let count = parseInt(line.split(" ")[1]);
+      let nextLine = lines[i + 1]?.trim();
+
+      for (let j = 0; j < count; j++) {
+        if (nextLine?.startsWith("say")) {
+          output += nextLine.split('"')[1] + "\n";
+        }
+      }
+    }
+  }
+
+  document.getElementById("output").textContent = output;
+}
+</script>
+
 </body>
 </html>
